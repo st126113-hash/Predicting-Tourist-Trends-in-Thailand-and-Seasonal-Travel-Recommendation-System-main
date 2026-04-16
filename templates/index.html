@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"> <!-- Define the character encoding -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Make the page responsive on different screen sizes -->
+    <title>Thailand Tourism Forecast & Recommendation</title> <!-- Browser tab title -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> <!-- Link the external CSS file -->
+</head>
+<body>
+    <div class="container"> <!-- Main page wrapper -->
+
+        <header class="hero"> <!-- Main title section -->
+            <h1>Thailand Tourist Trend Forecasting</h1> <!-- Main system title -->
+            <p>Seasonal travel recommendation demo based on precomputed forecast outputs</p> <!-- Subtitle -->
+        </header>
+
+        <section class="controls card"> <!-- Top control panel for selecting year and month -->
+            <div class="form-group">
+                <label for="year">Select Year</label> <!-- Year dropdown label -->
+                <select id="year"> <!-- Year dropdown -->
+                    {% for y in years %}
+                    <option value="{{ y }}">{{ y }}</option> <!-- Render each year option from Flask -->
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="month">Select Month</label> <!-- Month dropdown label -->
+                <select id="month"> <!-- Month dropdown -->
+                    {% for m in months %}
+                    <option value="{{ m.month_num }}">{{ m.month_name }}</option> <!-- Render each month option from Flask -->
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button id="runBtn" onclick="getRecommendation()">Generate Recommendation</button> <!-- Button to fetch recommendation data -->
+        </section>
+
+        <section id="summary" class="summary-grid"></section> <!-- Forecast summary cards will be inserted here -->
+
+        <section class="card"> <!-- Place recommendation section -->
+            <div class="places-header"> <!-- Header row for section title and result count -->
+                <h2>Recommended Places</h2> <!-- Section heading -->
+                <p id="resultCount" class="result-count">No results loaded yet.</p> <!-- Dynamic count text -->
+            </div>
+
+            <div class="filter-bar"> <!-- Search, filter, sort, and display controls -->
+                <div class="form-group">
+                    <label for="searchBox">Search Place</label> <!-- Search label -->
+                    <input type="text" id="searchBox" placeholder="Search place name..." oninput="applyFilters()"> <!-- Search by place name -->
+                </div>
+
+                <div class="form-group">
+                    <label for="categoryFilter">Category</label> <!-- Category filter label -->
+                    <select id="categoryFilter" onchange="applyFilters()">
+                        <option value="all">All Categories</option> <!-- Default category option -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="provinceFilter">Province</label> <!-- Province filter label -->
+                    <select id="provinceFilter" onchange="applyFilters()">
+                        <option value="all">All Provinces</option> <!-- Default province option -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sortBy">Sort By</label> <!-- Sorting label -->
+                    <select id="sortBy" onchange="applyFilters()">
+                        <option value="rank">Original Rank</option> <!-- Preserve original recommendation order -->
+                        <option value="name">Place Name</option> <!-- Sort alphabetically by place name -->
+                        <option value="province">Province</option> <!-- Sort alphabetically by province -->
+                        <option value="category">Category</option> <!-- Sort alphabetically by category -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="displayMode">Display Mode</label> <!-- Display count label -->
+                    <select id="displayMode" onchange="updateBaseDisplayMode()">
+                        <option value="10">Show 10</option> <!-- Show 10 places by default -->
+                        <option value="50">Show 50</option> <!-- Show 50 places -->
+                        <option value="100">Show 100</option> <!-- Show 100 places -->
+                    </select>
+                </div>
+            </div>
+
+            <div class="view-actions top-actions"> <!-- Action buttons above the cards -->
+                <button type="button" onclick="loadMorePlaces()">Load More</button> <!-- Increase visible places by the selected display mode -->
+                <button type="button" onclick="resetVisiblePlaces()">Reset View</button> <!-- Reset visible places to selected base mode -->
+            </div>
+
+            <div id="places" class="places-grid">
+                <p class="placeholder">Select a year and month to view recommendations.</p> <!-- Default message before loading -->
+            </div>
+
+            <div class="view-actions bottom-actions"> <!-- Action buttons below the cards so users do not need to scroll back up -->
+                <button type="button" onclick="loadMorePlaces()">Load More</button> <!-- Increase visible places by the selected display mode -->
+                <button type="button" onclick="resetVisiblePlaces()">Reset View</button> <!-- Reset visible places to selected base mode -->
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let allPlaces = []; // Store all recommendation results returned from the backend for the selected month
+        let visibleCount = 10; // Control how many place cards are currently shown on the page
+
+        async function getRecommendation() {
+            const year = document.getElementById("year").value; // Read selected year
+            const month_num = document.getElementById("month").value; // Read selected month number
+
+            const response = await fetch("/api/recommend", {
+                method: "POST", // Send request data using POST
+                headers: { "Content-Type": "application/json" }, // Tell Flask that JSON is being sent
+                body: JSON.stringify({ year, month_num }) // Convert selected values into JSON format
+            });
+
+            const summaryDiv = document.getElementById("summary"); // Get reference to summary area
+            const placesDiv = document.getElementById("places"); // Get reference to places area
+            const resultCount = document.getElementById("resultCount"); // Get reference to result count label
+
+            if (!response.ok) {
+                const err = await response.json(); // Read backend error message
+                summaryDiv.innerHTML = `<div class="card"><p>${err.error}</p></div>`; // Show error in summary section
+                placesDiv.innerHTML = ""; // Clear place cards
+                resultCount.innerText = "No results available."; // Update count text
+                return;
+            }
+
+            const data = await response.json(); // Convert response into a JavaScript object
+
+            summaryDiv.innerHTML = `
+                <div class="card metric"><h3>Recommended Period</h3><p>${data.recommended_period}</p></div>
+                <div class="card metric"><h3>Predicted Tourists</h3><p>${data.predicted_tourists}</p></div>
+                <div class="card metric"><h3>Crowd Level</h3><p>${data.crowd_level}</p></div>
+                <div class="card metric"><h3>Season</h3><p>${data.season_label}</p></div>
+                <div class="card metric"><h3>Weather</h3><p>${data.weather_condition}</p></div>
+                <div class="card metric"><h3>Recommendation Level</h3><p>${data.recommendation_level}</p></div>
+            `; // Build forecast summary cards dynamically
+
+            allPlaces = data.places || []; // Save all places returned from Flask
+
+            const baseMode = parseInt(document.getElementById("displayMode").value); // Read current display mode
+            visibleCount = baseMode; // Reset visible count whenever a new month is selected
+
+            updateFilterOptions(allPlaces); // Rebuild category and province dropdown options based on current results
+            applyFilters(); // Apply all filters and render the cards
+        }
+
+        function updateFilterOptions(places) {
+            const categoryFilter = document.getElementById("categoryFilter"); // Reference to category dropdown
+            const provinceFilter = document.getElementById("provinceFilter"); // Reference to province dropdown
+
+            const selectedCategory = categoryFilter.value; // Remember the currently selected category
+            const selectedProvince = provinceFilter.value; // Remember the currently selected province
+
+            const uniqueCategories = [...new Set(places.map(p => p.category).filter(Boolean))].sort(); // Build unique category list
+            const uniqueProvinces = [...new Set(places.map(p => p.province_name).filter(Boolean))].sort(); // Build unique province list
+
+            categoryFilter.innerHTML = `<option value="all">All Categories</option>`; // Reset category dropdown
+            provinceFilter.innerHTML = `<option value="all">All Provinces</option>`; // Reset province dropdown
+
+            uniqueCategories.forEach(category => {
+                categoryFilter.innerHTML += `<option value="${category}">${category}</option>`; // Add category options
+            });
+
+            uniqueProvinces.forEach(province => {
+                provinceFilter.innerHTML += `<option value="${province}">${province}</option>`; // Add province options
+            });
+
+            if (uniqueCategories.includes(selectedCategory)) {
+                categoryFilter.value = selectedCategory; // Restore previous category selection if still available
+            }
+
+            if (uniqueProvinces.includes(selectedProvince)) {
+                provinceFilter.value = selectedProvince; // Restore previous province selection if still available
+            }
+        }
+
+        function updateBaseDisplayMode() {
+            const baseMode = parseInt(document.getElementById("displayMode").value); // Read selected display mode
+            visibleCount = baseMode; // Reset visible count to that base mode
+            applyFilters(); // Re-render cards using the new display mode
+        }
+
+        function applyFilters() {
+            const searchText = document.getElementById("searchBox").value.trim().toLowerCase(); // Read search text in lowercase
+            const categoryValue = document.getElementById("categoryFilter").value; // Read selected category
+            const provinceValue = document.getElementById("provinceFilter").value; // Read selected province
+            const sortBy = document.getElementById("sortBy").value; // Read selected sorting option
+            const baseMode = parseInt(document.getElementById("displayMode").value); // Read selected display mode
+
+            let filtered = [...allPlaces]; // Copy all place results so filtering does not modify the original list
+
+            filtered = filtered.filter(place => {
+                const matchesSearch = place.place_name.toLowerCase().includes(searchText); // Match place name search
+                const matchesCategory = categoryValue === "all" || place.category === categoryValue; // Match category filter
+                const matchesProvince = provinceValue === "all" || place.province_name === provinceValue; // Match province filter
+                return matchesSearch && matchesCategory && matchesProvince; // Keep only rows matching all conditions
+            });
+
+            if (sortBy === "rank") {
+                filtered.sort((a, b) => a.rank - b.rank); // Sort by original rank
+            } else if (sortBy === "name") {
+                filtered.sort((a, b) => a.place_name.localeCompare(b.place_name)); // Sort alphabetically by place name
+            } else if (sortBy === "province") {
+                filtered.sort((a, b) => a.province_name.localeCompare(b.province_name)); // Sort alphabetically by province
+            } else if (sortBy === "category") {
+                filtered.sort((a, b) => a.category.localeCompare(b.category)); // Sort alphabetically by category
+            }
+
+            if (visibleCount < baseMode) {
+                visibleCount = baseMode; // Make sure visible count is never smaller than the current base mode
+            }
+
+            const visiblePlaces = filtered.slice(0, visibleCount); // Keep only the visible portion of the filtered list
+
+            renderPlaces(visiblePlaces, filtered.length); // Render cards and result count
+        }
+
+        function loadMorePlaces() {
+            const baseMode = parseInt(document.getElementById("displayMode").value); // Read the current display mode such as 10, 50, or 100
+            visibleCount += baseMode; // Increase the visible count by the selected display amount
+            applyFilters(); // Re-render the place cards
+        }
+
+        function resetVisiblePlaces() {
+            const baseMode = parseInt(document.getElementById("displayMode").value); // Read current base display mode
+            visibleCount = baseMode; // Reset visible count back to the selected base mode
+            applyFilters(); // Re-render the cards
+        }
+
+        function renderPlaces(places, totalFiltered) {
+            const placesDiv = document.getElementById("places"); // Reference to place card container
+            const resultCount = document.getElementById("resultCount"); // Reference to result count label
+
+            if (!places || places.length === 0) {
+                placesDiv.innerHTML = `<p class="placeholder">No places match the current filters.</p>`; // Show fallback message if no results match
+                resultCount.innerText = "Showing 0 results."; // Update count label
+                return;
+            }
+
+            const shownCount = places.length; // Count currently visible cards
+            resultCount.innerText = `Showing ${shownCount} of ${totalFiltered} places`; // Update result count display
+
+            placesDiv.innerHTML = places.map(place => `
+                <div class="place-card">
+                    <div class="rank-badge">#${place.rank}</div> <!-- Preserve original rank on the card -->
+                    <h3>${place.place_name}</h3> <!-- Show place name -->
+                    <p><strong>Province:</strong> ${place.province_name || "-"}</p> <!-- Show province -->
+                    <p><strong>Category:</strong> ${place.category || "-"}</p> <!-- Show readable category -->
+                    <p>${place.description || "No description available."}</p> <!-- Show short description -->
+                </div>
+            `).join(""); // Build the final HTML for all visible cards
+        }
+    </script>
+</body>
+</html>

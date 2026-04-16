@@ -1,0 +1,161 @@
+body {
+    font-family: Arial, sans-serif; /* Use a clean and readable font */
+    background: #f4f7fb; /* Set a soft background color */
+    margin: 0; /* Remove default browser margin */
+    padding: 0; /* Remove default browser padding */
+    color: #1f2937; /* Set the main text color */
+}
+
+.container {
+    max-width: 1200px; /* Allow a slightly wider layout for more place cards */
+    margin: 0 auto; /* Center the content */
+    padding: 24px; /* Add page padding */
+}
+
+.hero {
+    text-align: center; /* Center header text */
+    margin-bottom: 24px; /* Add spacing below the header */
+}
+
+.hero h1 {
+    margin-bottom: 8px; /* Add small spacing under the title */
+}
+
+.hero p {
+    color: #4b5563; /* Use softer color for subtitle */
+}
+
+.card {
+    background: white; /* Use white card background */
+    border-radius: 12px; /* Round the corners */
+    padding: 18px; /* Add inner spacing */
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06); /* Add soft shadow */
+    margin-bottom: 20px; /* Add bottom spacing */
+}
+
+.controls {
+    display: flex; /* Use flex for the main top controls */
+    gap: 16px; /* Space between controls */
+    align-items: end; /* Align controls nicely */
+    flex-wrap: wrap; /* Allow wrapping on smaller screens */
+}
+
+.filter-bar {
+    display: flex; /* Use flex for filter controls */
+    gap: 16px; /* Add space between filter items */
+    align-items: end; /* Align controls nicely */
+    flex-wrap: wrap; /* Allow wrapping on smaller screens */
+    margin-bottom: 16px; /* Add spacing below filters */
+}
+
+.form-group {
+    display: flex; /* Use flex layout inside each form block */
+    flex-direction: column; /* Put label above input */
+    min-width: 180px; /* Keep controls readable */
+}
+
+label {
+    margin-bottom: 6px; /* Add spacing below label */
+    font-weight: bold; /* Make labels easier to see */
+}
+
+select, button, input {
+    padding: 10px; /* Add inner spacing */
+    border-radius: 8px; /* Round the corners */
+    border: 1px solid #cbd5e1; /* Add soft border */
+    font-size: 14px; /* Use readable font size */
+}
+
+button {
+    background: #1d4ed8; /* Main blue button color */
+    color: white; /* White button text */
+    border: none; /* Remove default border */
+    cursor: pointer; /* Show pointer cursor */
+}
+
+button:hover {
+    background: #1e40af; /* Darken the button on hover */
+}
+
+.summary-grid {
+    display: grid; /* Use grid layout for summary cards */
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); /* Make responsive cards */
+    gap: 16px; /* Add spacing between cards */
+    margin-bottom: 20px; /* Add spacing below the summary section */
+}
+
+.metric h3 {
+    margin-top: 0; /* Remove top margin */
+    font-size: 14px; /* Keep metric title smaller */
+    color: #6b7280; /* Use muted color */
+}
+
+.metric p {
+    font-size: 20px; /* Make metric value larger */
+    font-weight: bold; /* Make value visually strong */
+    margin-bottom: 0; /* Remove extra bottom space */
+}
+
+.places-header {
+    display: flex; /* Align heading and result count in one row */
+    justify-content: space-between; /* Put title on left and result count on right */
+    align-items: center; /* Vertically align them */
+    gap: 16px; /* Add spacing if wrapping happens */
+    flex-wrap: wrap; /* Allow wrapping on small screens */
+    margin-bottom: 8px; /* Add spacing below header line */
+}
+
+.result-count {
+    color: #4b5563; /* Use softer text color for result count */
+    font-size: 14px; /* Keep the count text compact */
+    margin: 0; /* Remove default paragraph margin */
+}
+
+.view-actions {
+    display: flex; /* Arrange action buttons in a row */
+    gap: 12px; /* Add space between buttons */
+    margin-bottom: 16px; /* Add spacing below the action row */
+    flex-wrap: wrap; /* Allow wrapping on smaller screens */
+}
+
+.bottom-actions {
+    margin-top: 16px; /* Add spacing above the bottom action buttons */
+    justify-content: center; /* Center the bottom buttons under the cards */
+}
+
+.places-grid {
+    display: grid; /* Use grid layout for place cards */
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Make responsive place cards */
+    gap: 16px; /* Add spacing between cards */
+}
+
+.place-card {
+    position: relative; /* Allow rank badge to sit inside the card */
+    border: 1px solid #e5e7eb; /* Add soft border */
+    border-radius: 10px; /* Round the corners */
+    padding: 14px; /* Add inner spacing */
+    background: #fafafa; /* Use soft gray background */
+    min-height: 220px; /* Keep card heights more consistent */
+}
+
+.place-card h3 {
+    margin-top: 0; /* Remove top margin */
+    padding-right: 48px; /* Leave room for the rank badge */
+    line-height: 1.2; /* Improve title readability */
+}
+
+.rank-badge {
+    position: absolute; /* Place badge inside top-right corner */
+    top: 12px; /* Offset from top */
+    right: 12px; /* Offset from right */
+    background: #1d4ed8; /* Use main blue color */
+    color: white; /* White badge text */
+    font-weight: bold; /* Make rank stand out */
+    font-size: 12px; /* Small badge text */
+    padding: 5px 9px; /* Add spacing inside badge */
+    border-radius: 999px; /* Make badge pill-shaped */
+}
+
+.placeholder {
+    color: #6b7280; /* Use muted color for placeholder text */
+}
